@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36603.0 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CitizenAssistance", "CitizenAssistance\CitizenAssistance.csproj", "{37514DDB-A70D-403B-B8BA-9A4EDEB3C435}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ScannerBridge", "..\ScannerBridge\ScannerBridge.csproj", "{B8F9C3E2-8A5D-4F3E-9B2C-1D5E6F7A8B9C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{37514DDB-A70D-403B-B8BA-9A4EDEB3C435}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{37514DDB-A70D-403B-B8BA-9A4EDEB3C435}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{37514DDB-A70D-403B-B8BA-9A4EDEB3C435}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{37514DDB-A70D-403B-B8BA-9A4EDEB3C435}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B8F9C3E2-8A5D-4F3E-9B2C-1D5E6F7A8B9C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B8F9C3E2-8A5D-4F3E-9B2C-1D5E6F7A8B9C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B8F9C3E2-8A5D-4F3E-9B2C-1D5E6F7A8B9C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B8F9C3E2-8A5D-4F3E-9B2C-1D5E6F7A8B9C}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {627E216E-E805-4830-B932-F190B1527B5B}
+	EndGlobalSection
+EndGlobal

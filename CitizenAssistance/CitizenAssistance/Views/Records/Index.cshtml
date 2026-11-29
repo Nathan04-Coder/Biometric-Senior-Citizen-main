@@ -1,0 +1,1430 @@
+﻿@{
+    ViewData["Title"] = "Assistance Records";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Senior Citizen System - Records</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css?family=Inter:400,600,700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Inter', Arial, sans-serif;
+            background: #fff;
+            color: #222;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: #fafbfc;
+            border-right: 1px solid #ececec;
+            display: flex;
+            flex-direction: column;
+            padding: 0 0 16px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            overflow-y: auto;
+            transition: transform 0.3s ease-in-out;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 32px 24px 0 24px;
+        }
+
+            .sidebar-header h1 {
+                font-size: 1.2rem;
+                font-weight: 700;
+                margin: 0 0 4px 0;
+            }
+
+            .sidebar-header .subtitle {
+                font-size: 1rem;
+                color: #888;
+                font-weight: 400;
+            }
+
+        .nav {
+            margin-top: 32px;
+            flex: 1;
+        }
+
+            .nav a {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                padding: 12px 24px;
+                color: #222;
+                text-decoration: none;
+                font-size: 1rem;
+                border-radius: 8px;
+                margin: 4px 8px;
+                transition: background 0.15s, color 0.15s;
+            }
+
+                .nav a.active, .nav a:hover {
+                    background: #f0f1f3;
+                    color: #4B1979;
+                }
+
+                .nav a i {
+                    min-width: 20px;
+                    text-align: center;
+                }
+
+        .logout {
+            margin-top: auto;
+            padding: 16px 24px 0 24px;
+        }
+
+            .logout a {
+                color: #888;
+                font-size: 1rem;
+                text-decoration: none;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                border-radius: 8px;
+                padding: 10px 0;
+                transition: background 0.15s, color 0.15s;
+            }
+
+                .logout a:hover {
+                    background: #f0f1f3;
+                    color: #4B1979;
+                }
+
+        /* Toggle button */
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            background: #4B1979;
+            color: #fff;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 1.2rem;
+            z-index: 1100;
+            cursor: pointer;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+            .menu-toggle.hidden {
+                opacity: 0;
+                transform: translateX(-100px);
+                pointer-events: none;
+            }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 40px;
+            transition: margin-left 0.3s ease;
+            min-height: 100vh;
+            background-color: #f8f9fa;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            font-size: 16px;
+            color: #6b7280;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+            .stat-value.green {
+                color: #10b981;
+            }
+
+            .stat-value.yellow {
+                color: #f59e0b;
+            }
+
+            .stat-value.black {
+                color: #111827;
+            }
+
+        .stat-label {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .records-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .records-header {
+            padding: 24px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .records-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-input {
+            width: 240px;
+            padding: 8px 12px 8px 36px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 14px;
+            background-color: #f9fafb;
+            box-sizing: border-box;
+        }
+
+            .search-input:focus {
+                outline: none;
+                border-color: #6366f1;
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+            }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+        }
+
+        .filter-select {
+            padding: 8px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 14px;
+            background-color: #f9fafb;
+            color: #374151;
+            box-sizing: border-box;
+        }
+
+            .filter-select:focus {
+                outline: none;
+                border-color: #6366f1;
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+            }
+
+        .export-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            background: white;
+            color: #374151;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+            .export-btn:hover {
+                background-color: #f9fafb;
+                border-color: #d1d5db;
+            }
+
+        .table-container {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        .records-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+            .records-table thead th {
+                padding: 16px 24px;
+                text-align: left;
+                font-size: 12px;
+                font-weight: 600;
+                color: #6b7280;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                border-bottom: 1px solid #e5e7eb;
+                white-space: nowrap;
+            }
+
+            .records-table tbody tr {
+                border-bottom: 1px solid #f3f4f6;
+            }
+
+                .records-table tbody tr:hover {
+                    background-color: #f9fafb;
+                }
+
+            .records-table tbody td {
+                padding: 16px 24px;
+                font-size: 14px;
+                color: #374151;
+            }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+            .status-badge.pending {
+                background-color: #fef3c7;
+                color: #92400e;
+            }
+
+            .status-badge.received {
+                background-color: #d1fae5;
+                color: #065f46;
+            }
+
+        .action-btn {
+            padding: 6px 8px;
+            border: none;
+            border-radius: 4px;
+            background: transparent;
+            color: #6b7280;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+            .action-btn:hover {
+                background-color: #f3f4f6;
+                color: #374151;
+            }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+            .empty-state .icon {
+                font-size: 48px;
+                color: #d1d5db;
+                margin-bottom: 16px;
+            }
+
+            .empty-state .title {
+                font-size: 18px;
+                font-weight: 600;
+                color: #374151;
+                margin-bottom: 8px;
+            }
+
+            .empty-state .description {
+                color: #6b7280;
+                font-size: 14px;
+            }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @@keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 24px 32px 16px 32px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #111827;
+            margin: 0;
+        }
+
+        .modal-subtitle {
+            font-size: 0.95rem;
+            color: #6b7280;
+            margin: 4px 0 0 0;
+        }
+
+        .modal-close {
+            background: #f3f4f6;
+            border: none;
+            border-radius: 8px;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+            .modal-close:hover {
+                background: #e5e7eb;
+            }
+
+            .modal-close i {
+                color: #6b7280;
+                font-size: 18px;
+            }
+
+        .modal-body {
+            padding: 24px 32px 32px 32px;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-label {
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .detail-value {
+            font-size: 1rem;
+            color: #111827;
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        .detail-item.full-width {
+            grid-column: 1 / -1;
+        }
+
+        /* Responsive styles */
+        @@media (max-width: 1200px) {
+            .main-content {
+                padding: 30px 24px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 20px;
+            }
+        }
+
+        @@media (max-width: 900px) {
+            .menu-toggle {
+                display: block;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+                height: 100%;
+                width: 280px;
+            }
+
+                .sidebar.active {
+                    transform: translateX(0);
+                    box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+                }
+
+            .main-content {
+                margin-left: 0;
+                padding: 80px 20px 40px 20px;
+            }
+
+            .page-title {
+                font-size: 28px;
+            }
+
+            .records-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .controls {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .search-box {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .search-input {
+                width: 100%;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .main-content {
+                padding: 70px 16px 30px 16px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 16px;
+            }
+
+            .stat-card {
+                padding: 20px;
+            }
+
+            .stat-value {
+                font-size: 28px;
+            }
+
+            .records-header {
+                padding: 20px;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+            }
+
+            .search-box, .filter-select, .export-btn {
+                width: 100%;
+            }
+
+            .filter-select {
+                width: 100%;
+            }
+
+            .records-table thead th,
+            .records-table tbody td {
+                padding: 12px 16px;
+            }
+        }
+
+        @@media (max-width: 600px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .page-subtitle {
+                font-size: 14px;
+            }
+
+            .modal-content {
+                margin: 10% auto;
+                width: 95%;
+            }
+
+            .modal-header, .modal-body {
+                padding: 20px;
+            }
+
+            .detail-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .detail-item.full-width {
+                grid-column: 1;
+            }
+
+            .records-table thead th,
+            .records-table tbody td {
+                padding: 10px 12px;
+                font-size: 13px;
+            }
+
+            .status-badge {
+                font-size: 11px;
+                padding: 3px 8px;
+            }
+        }
+
+        @@media (max-width: 480px) {
+            .sidebar {
+                width: 100%;
+            }
+
+            .main-content {
+                padding: 70px 12px 20px 12px;
+            }
+
+            .stat-card {
+                padding: 16px;
+            }
+
+            .stat-value {
+                font-size: 24px;
+            }
+
+            .records-header {
+                padding: 16px;
+            }
+
+            .records-table thead th,
+            .records-table tbody td {
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+
+            .action-btn {
+                padding: 4px 6px;
+            }
+        }
+
+    .sidebar-header {
+      padding: 32px 24px 0 24px;
+    }
+
+    .sidebar-header h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin: 0 0 4px 0;
+    }
+
+    .sidebar-header .subtitle {
+      font-size: 1rem;
+      color: #888;
+      font-weight: 400;
+    }
+
+    .nav {
+      margin-top: 32px;
+      flex: 1;
+    }
+
+    .nav a {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 24px;
+      color: #222;
+      text-decoration: none;
+      font-size: 1rem;
+      border-radius: 8px;
+      margin: 4px 8px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav a.active, .nav a:hover {
+      background: #f0f1f3;
+      color: #4B1979;
+    }
+
+    .nav a i {
+      min-width: 20px;
+      text-align: center;
+    }
+
+    .logout {
+      margin-top: auto;
+      padding: 16px 24px 0 24px;
+    }
+
+    .logout a {
+      color: #888;
+      font-size: 1rem;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-radius: 8px;
+      padding: 10px 0;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .logout a:hover {
+      background: #f0f1f3;
+      color: #4B1979;
+    }
+
+    .main-content {
+      margin-left: 260px;
+      padding: 40px;
+      transition: margin-left 0.3s ease;
+      min-height: 100vh;
+      background-color: #f8f9fa;
+    }
+    
+    .page-header {
+      margin-bottom: 32px;
+    }
+    
+    .page-title {
+      font-size: 32px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 8px;
+    }
+    
+    .page-subtitle {
+      font-size: 16px;
+      color: #6b7280;
+    }
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+    
+    .stat-card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    
+    .stat-value.green {
+      color: #10b981;
+    }
+    
+    .stat-value.orange {
+      color: #f59e0b;
+    }
+    
+    .stat-value.blue {
+      color: #3b82f6;
+    }
+    
+    .stat-value.purple {
+      color: #8b5cf6;
+    }
+    
+    .stat-label {
+      font-size: 14px;
+      color: #6b7280;
+      font-weight: 500;
+    }
+    
+    .content-card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    
+    .card-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #111827;
+    }
+    
+    .card-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 8px 12px;
+      width: 280px;
+    }
+    
+    .search-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      flex: 1;
+      font-size: 14px;
+      color: #111827;
+    }
+    
+    .search-box i {
+      color: #9ca3af;
+      margin-right: 8px;
+    }
+    
+    .filter-select {
+      padding: 8px 32px 8px 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #374151;
+      background: white;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23374151' d='M6 8L2 4h8z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+    }
+    
+    .export-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #374151;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .export-btn:hover {
+      background: #f9fafb;
+      border-color: #d1d5db;
+    }
+    
+    .records-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    .records-table thead {
+      background: #f9fafb;
+    }
+    
+    .records-table th {
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    
+    .records-table td {
+      padding: 16px;
+      border-bottom: 1px solid #f3f4f6;
+      font-size: 14px;
+      color: #111827;
+    }
+    
+    .records-table tbody tr:hover {
+      background: #f9fafb;
+    }
+    
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    
+    .status-received {
+      background: #111827;
+      color: white;
+    }
+    
+    .status-pending {
+      background: #fef3c7;
+      color: #d97706;
+    }
+    
+    .action-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    
+    .btn-view {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    
+    .btn-view:hover {
+      background: #bfdbfe;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #6b7280;
+    }
+    
+    .empty-state i {
+      font-size: 48px;
+      color: #d1d5db;
+      margin-bottom: 16px;
+    }
+
+    /* Responsive styles */
+    @@media (max-width: 1200px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      .main-content {
+        padding: 30px 24px;
+      }
+    }
+    
+    @@media (max-width: 900px) {
+      .menu-toggle {
+        display: block;
+      }
+
+      .sidebar {
+        transform: translateX(-100%);
+        height: 100%;
+        width: 280px;
+      }
+
+      .sidebar.active {
+        transform: translateX(0);
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+      }
+      
+      .main-content {
+        margin-left: 0;
+        padding: 80px 20px 40px 20px;
+      }
+      
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .card-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .card-actions {
+        flex-direction: column;
+      }
+      
+      .search-box,
+      .filter-select,
+      .export-btn {
+        width: 100%;
+      }
+    }
+    
+    @@media (max-width: 600px) {
+      .main-content {
+        padding: 70px 16px 30px 16px;
+      }
+      
+      .content-card {
+        padding: 16px;
+      }
+      
+      .records-table {
+        font-size: 12px;
+      }
+      
+      .records-table th,
+      .records-table td {
+        padding: 8px;
+      }
+      
+      .page-title {
+        font-size: 24px;
+      }
+    }
+    
+    @@media (max-width: 480px) {
+      .sidebar {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Toggle button (mobile) -->
+  <button class="menu-toggle"><i class="fa-solid fa-bars"></i></button>
+
+  <!-- Toggle button for mobile -->
+  <button class="menu-toggle"><i class="fa-solid fa-bars"></i></button>
+
+  <!----------SIDEBAR---------->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <h1>Senior Citizen System</h1>
+      <div class="subtitle">Admin Panel</div>
+    </div>
+    <nav class="nav">
+      <a href="@Url.Action("Index", "Dashboard")"><i class="fa-solid fa-table-columns"></i> Dashboard</a>
+      <a href="@Url.Action("Add", "Seniors")"><i class="fa-solid fa-user-plus"></i> Add Seniors</a>
+      <a href="@Url.Action("Index", "Seniors")"><i class="fa-solid fa-users"></i> Manage Seniors</a>
+      <a href="@Url.Action("Index", "Verification")"><i class="fa-solid fa-fingerprint"></i> Verification</a>
+      <a href="@Url.Action("Index", "Records")" class="active"><i class="fa-solid fa-file-lines"></i> Records</a>
+      <a href="@Url.Action("Index", "Reports")"><i class="fa-solid fa-chart-bar"></i> Reports</a>
+    </nav>
+    <div class="logout">
+      <a href="@Url.Action("Logout", "Account")"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+    </div>
+  </aside>
+
+
+  <!-- Record Details Modal -->
+  <div id="recordModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Assistance Record Details</h2>
+          <p class="modal-subtitle">View complete information for the selected assistance record.</p>
+        </div>
+        <button class="modal-close" onclick="closeModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-grid">
+          <div class="detail-item">
+            <span class="detail-label">Senior Name</span>
+            <span class="detail-value" id="modalSeniorName">-</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Senior ID</span>
+            <span class="detail-value" id="modalSeniorId">-</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Date of Claim</span>
+            <span class="detail-value" id="modalDateOfClaim">-</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Amount</span>
+            <span class="detail-value" id="modalAmount">-</span>
+          </div>
+          <div class="detail-item full-width">
+            <span class="detail-label">Status</span>
+            <span class="detail-value">
+              <span class="status-badge" id="modalStatus">-</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="main-content">
+    <div class="content-area">
+      <div class="page-header">
+        <h1 class="page-title">Assistance Records</h1>
+        <p class="page-subtitle">Track and manage financial assistance distribution</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value green" id="totalDistributed">₱0</div>
+          <div class="stat-label">Total Distributed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value yellow" id="pendingAmount">₱0</div>
+          <div class="stat-label">Pending Amount</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value black" id="recipients">0</div>
+          <div class="stat-label">Recipients</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value black" id="totalRecords">0</div>
+          <div class="stat-label">Total Records</div>
+        </div>
+      </div>
+
+      <div class="records-card">
+        <div class="records-header">
+          <div class="records-title">Assistance Records</div>
+          <div class="controls">
+            <div class="search-box">
+              <i class="fas fa-search search-icon"></i>
+              <input type="text" class="search-input" placeholder="Search by name or ID..." id="searchInput">
+            </div>
+            <select class="filter-select" id="statusFilter">
+              <option value="">All Status</option>
+              <option value="Received">Received</option>
+              <option value="Pending">Pending</option>
+            </select>
+            <select class="filter-select" id="timeFilter">
+              <option value="">All Time</option>
+              <option value="7">Last 7 Days</option>
+              <option value="30">Last 30 Days</option>
+              <option value="365">Last 1 Year</option>
+            </select>
+            <button class="export-btn" id="exportBtn">
+              <i class="fas fa-download"></i>
+              Export
+            </button>
+          </div>
+        </div>
+        <div class="table-container">
+          <table class="records-table">
+            <thead>
+              <tr>
+                <th>Senior Name</th>
+                <th>ID Number</th>
+                <th>Date of Claim</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="recordsTableBody">
+              <!-- Records will be loaded here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Initialize with empty records array
+    let allRecords = [];
+
+    let filteredRecords = [...allRecords];
+
+    // Load records on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      loadRecords();
+      setupEventListeners();
+    });
+
+    async function loadRecords() {
+      try {
+        // Try to load from API first
+        const response = await fetch('@Url.Action("GetAll", "Records")');
+        const data = await response.json();
+        
+        if (data.success && data.data && data.data.records) {
+          allRecords = data.data.records;
+          // Update summary statistics
+          const summary = data.data.summary;
+          document.getElementById('totalDistributed').textContent = '₱' + (summary.totalDistributed || 0).toLocaleString();
+          document.getElementById('pendingAmount').textContent = '₱' + (summary.pendingAmount || 0).toLocaleString();
+          document.getElementById('recipients').textContent = summary.recipients || 0;
+          document.getElementById('totalRecords').textContent = summary.totalRecords || 0;
+        } else {
+          // API returned success false or no data
+          allRecords = [];
+          document.getElementById('totalDistributed').textContent = '₱0';
+          document.getElementById('pendingAmount').textContent = '₱0';
+          document.getElementById('recipients').textContent = '0';
+          document.getElementById('totalRecords').textContent = '0';
+        }
+        
+        filteredRecords = [...allRecords];
+        renderRecords();
+      } catch (error) {
+        console.log('API failed, showing empty state:', error);
+        // Show empty state if API fails
+        allRecords = [];
+        filteredRecords = [];
+        document.getElementById('totalDistributed').textContent = '₱0';
+        document.getElementById('pendingAmount').textContent = '₱0';
+        document.getElementById('recipients').textContent = '0';
+        document.getElementById('totalRecords').textContent = '0';
+        renderRecords();
+      }
+    }
+
+    function renderRecords() {
+      const tbody = document.getElementById('recordsTableBody');
+      
+      if (filteredRecords.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="empty-state">
+              <div class="icon">
+                <i class="fas fa-clipboard-list"></i>
+              </div>
+              <div class="title">No records found</div>
+              <div class="description">There are no assistance records to display.</div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filteredRecords.map(record => `
+        <tr>
+          <td><strong>${record.senior_name}</strong></td>
+          <td>${record.senior_id_number}</td>
+          <td>${formatDate(record.date_of_claim)}</td>
+          <td>₱${record.amount?.toLocaleString() || '0'}</td>
+          <td>
+            <span class="status-badge ${record.status?.toLowerCase() || 'pending'}">
+              ${record.status || 'Pending'}
+            </span>
+          </td>
+          <td>
+            <button class="action-btn" onclick="viewRecord(${record.id})" title="View Details">
+              <i class="fas fa-eye"></i>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function setupEventListeners() {
+      const searchInput = document.getElementById('searchInput');
+      const statusFilter = document.getElementById('statusFilter');
+      const timeFilter = document.getElementById('timeFilter');
+      const exportBtn = document.getElementById('exportBtn');
+
+      searchInput.addEventListener('input', filterRecords);
+      statusFilter.addEventListener('change', filterRecords);
+      timeFilter.addEventListener('change', filterRecords);
+      exportBtn.addEventListener('click', exportRecords);
+    }
+
+    function filterRecords() {
+      const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+      const statusFilter = document.getElementById('statusFilter').value;
+      const timeFilter = document.getElementById('timeFilter').value;
+
+      filteredRecords = allRecords.filter(record => {
+        // Search filter
+        const matchesSearch = !searchTerm || 
+          record.senior_name?.toLowerCase().includes(searchTerm) ||
+          record.senior_id_number?.toLowerCase().includes(searchTerm);
+
+        // Status filter
+        const matchesStatus = !statusFilter || record.status === statusFilter;
+
+        // Time filter (simplified for demo)
+        const matchesTime = !timeFilter || true; // Add actual date filtering logic here
+
+        return matchesSearch && matchesStatus && matchesTime;
+      });
+
+      renderRecords();
+    }
+
+    function formatDate(dateString) {
+      if (!dateString) return 'N/A';
+      const date = new Date(dateString);
+      return date.toLocaleDateString('en-US', { 
+        month: 'numeric', 
+        day: 'numeric', 
+        year: 'numeric' 
+      });
+    }
+
+    function viewRecord(recordId) {
+      const record = allRecords.find(r => r.id === recordId);
+      
+      if (!record) {
+        console.error('Record not found');
+        return;
+      }
+      
+      // Populate modal with record data
+      document.getElementById('modalSeniorName').textContent = record.senior_name || 'N/A';
+      document.getElementById('modalSeniorId').textContent = record.senior_id_number || 'N/A';
+      document.getElementById('modalDateOfClaim').textContent = formatDate(record.date_of_claim) || 'N/A';
+      document.getElementById('modalAmount').textContent = record.amount ? `₱${record.amount.toLocaleString()}` : '₱0';
+      
+      // Update status badge
+      const statusElement = document.getElementById('modalStatus');
+      const status = record.status || 'Pending';
+      statusElement.textContent = status;
+      statusElement.className = `status-badge ${status.toLowerCase()}`;
+      
+      // Show modal
+      document.getElementById('recordModal').style.display = 'block';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      document.getElementById('recordModal').style.display = 'none';
+      document.body.style.overflow = 'auto';
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+      const modal = document.getElementById('recordModal');
+      if (event.target === modal) {
+        closeModal();
+      }
+    }
+
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    function exportRecords() {
+      // Simple CSV export
+      const headers = ['Senior Name', 'ID Number', 'Date of Claim', 'Amount', 'Status'];
+      const csvContent = [
+        headers.join(','),
+        ...filteredRecords.map(record => [
+          record.senior_name,
+          record.senior_id_number,
+          record.date_of_claim,
+          record.amount,
+          record.status
+        ].join(','))
+      ].join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'assistance_records.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    }
+  </script>
+
+  <script>
+    // JS to toggle sidebar
+    const toggleBtn = document.querySelector('.menu-toggle');
+    const sidebar = document.querySelector('.sidebar');
+
+    toggleBtn.addEventListener('click', () => {
+      sidebar.classList.toggle('active');
+      // Hide toggle when sidebar is open
+      if (sidebar.classList.contains('active')) {
+        toggleBtn.classList.add('hidden');
+      }
+    });
+    
+    // Close sidebar when clicking outside on mobile
+    document.addEventListener('click', (e) => {
+      if (window.innerWidth <= 900 && 
+          !sidebar.contains(e.target) && 
+          !toggleBtn.contains(e.target) && 
+          sidebar.classList.contains('active')) {
+        sidebar.classList.remove('active');
+        toggleBtn.classList.remove('hidden');
+      }
+    });
+    
+    // Handle window resize
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 900) {
+        sidebar.classList.remove('active');
+        toggleBtn.classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>

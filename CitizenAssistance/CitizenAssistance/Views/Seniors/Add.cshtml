@@ -1,0 +1,764 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Senior Citizen System - Add Senior</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css?family=Inter:400,600,700&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    font-family: 'Inter', Arial, sans-serif;
+    background: #f8f9fa;
+    color: #222;
+  }
+
+  /* Toggle button (mobile) */
+  .menu-toggle {
+    display: none;
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 2000;
+    background: #4B1979;
+    color: #fff;
+    border: none;
+    padding: 10px 14px;
+    font-size: 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+  
+  .menu-toggle.hidden {
+    opacity: 0;
+    transform: translateX(-100px);
+    pointer-events: none;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 260px;
+    background: #fafbfc;
+    border-right: 1px solid #ececec;
+    display: flex;
+    flex-direction: column;
+    padding: 0 0 16px 0;
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    overflow-y: auto;
+    transition: transform 0.3s ease;
+    z-index: 1500;
+  }
+
+  .sidebar-header {
+    padding: 32px 24px 0 24px;
+  }
+
+  .sidebar-header h1 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 0 0 4px 0;
+  }
+
+  .sidebar-header .subtitle {
+    font-size: 1rem;
+    color: #888;
+    font-weight: 400;
+  }
+
+  .nav {
+    margin-top: 32px;
+    flex: 1;
+  }
+
+  .nav a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 24px;
+    color: #222;
+    text-decoration: none;
+    font-size: 1rem;
+    border-radius: 8px;
+    margin: 4px 8px;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .nav a.active, .nav a:hover {
+    background: #f0f1f3;
+    color: #4B1979;
+  }
+
+  .nav a i {
+    min-width: 20px;
+    text-align: center;
+  }
+
+  .logout {
+    margin-top: auto;
+    padding: 16px 24px 0 24px;
+  }
+
+  .logout a {
+    color: #888;
+    font-size: 1rem;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-radius: 8px;
+    padding: 10px 0;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .logout a:hover {
+    background: #f0f1f3;
+    color: #4B1979;
+  }
+  
+  /*----------------------------------------------------------------------------*/
+  .main-content {
+    margin-left: 260px; /* Account for sidebar width */
+    padding: 60px 20px 20px;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    box-sizing: border-box;
+  }
+
+  .main {
+    width: 100%;
+    max-width: 1000px;
+    padding: 20px 0;
+    background: #f8f9fa;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: calc(100vh - 40px);
+    transform: translateX(30px); /* balanced horizontally */
+  }
+
+  .main h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: -15px 0 6px 0; /* move higher */
+    text-align: center;
+  }
+
+  .main .desc {
+    color: #7a7a7a;
+    font-size: 1.1rem;
+    margin-bottom: 32px;
+    text-align: center;
+  }
+  
+  .form-card {
+    background: #fff;
+    border: 1px solid #ececec;
+    border-radius: 16px;
+    padding: 32px;
+    width: 100%;
+    max-width: 800px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .form-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  
+  .form-row {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+  
+  .form-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0;
+    min-width: 200px;
+  }
+  
+  .form-group label {
+    font-weight: 600;
+    font-size: 1rem;
+    margin-bottom: 6px;
+  }
+  
+  .form-group input[type="text"],
+  .form-group input[type="date"],
+  .form-group input[type="file"],
+  .form-group input[type="number"],
+  .form-group input[type="password"],
+  .form-group input[type="email"],
+  .form-group input[type="tel"],
+  .form-group textarea {
+    padding: 10px 14px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 1rem;
+    background: #f7f7fa;
+    margin-bottom: 0;
+    outline: none;
+    transition: border 0.15s;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  
+  .form-group input:focus, .form-group textarea:focus {
+    border: 1.5px solid #4B1979;
+  }
+  
+  .form-group input[readonly] {
+    background: #f2f2f2;
+    color: #aaa;
+  }
+  
+  .form-group textarea {
+    resize: vertical;
+    min-height: 48px;
+  }
+  
+  .form-actions {
+    display: flex;
+    gap: 18px;
+    margin-top: 8px;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+  
+  .btn-main {
+    background: #050418;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 24px;
+    font-size: 1.08rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.15s;
+    text-align: center;
+    box-shadow: none;
+    outline: none;
+    min-width: 200px;
+  }
+  
+  .btn-main:hover {
+    background: #18162b;
+  }
+  
+  .btn-clear {
+    background: #fff;
+    color: #222;
+    border: 1px solid #ececec;
+    border-radius: 12px;
+    padding: 12px 24px;
+    font-size: 1rem;
+    font-weight: 300;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  
+  .btn-clear:hover {
+    background: #f0f1f3;
+  }
+  
+  .upload-btn, .fingerprint-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    color: #222;
+    border: 1px solid #ececec;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    margin-bottom: 4px;
+    transition: background 0.15s, color 0.15s;
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .upload-btn:hover, .fingerprint-btn:hover {
+    background: #f0f1f3;
+    color: #4B1979;
+  }
+  
+  .note {
+    color: #888;
+    font-size: 0.98rem;
+    margin-bottom: 0;
+    margin-top: 4px;
+  }
+  
+  .fingerprint-status {
+    margin-top: 6px;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+  
+  .status-success {
+    color: #10b981;
+  }
+  
+  .status-error {
+    color: #ef4444;
+  }
+  
+  .status-info {
+    color: #3b82f6;
+  }
+  
+  .file-name {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.9rem;
+    color: #666;
+    word-break: break-all;
+  }
+
+  /*----------Responsive styles---------------*/
+  @@media (max-width: 900px) {
+    .menu-toggle {
+      display: block;
+    }
+
+    /* Sidebar hidden initially */
+    .sidebar {
+      transform: translateX(-100%);
+      height: 100%;
+    }
+
+    /* Sidebar visible when active */
+    .sidebar.active {
+      transform: translateX(0);
+    }
+    
+    .main-content {
+      margin-left: 0;
+      padding: 60px 15px 20px;
+    }
+    
+    .form-card {
+      padding: 20px;
+    }
+    
+    .form-row {
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .form-group {
+      min-width: 100%;
+    }
+    
+    .form-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    
+    .btn-main, .btn-clear {
+      width: 100%;
+      margin-right: 0;
+    }
+  }
+  
+  @@media (max-width: 600px) {
+    .main h2 {
+      font-size: 1.6rem;
+    }
+    
+    .main .desc {
+      font-size: 1rem;
+    }
+    
+    .form-card {
+      padding: 15px;
+      border-radius: 12px;
+    }
+    
+    .form-title {
+      font-size: 1.1rem;
+    }
+    
+    .btn-main, .btn-clear {
+      padding: 10px 16px;
+      font-size: 0.95rem;
+    }
+  }
+</style>
+</head>
+<body>
+  <!-- Toggle button (mobile) -->
+  <button class="menu-toggle"><i class="fa-solid fa-bars"></i></button>
+
+  <!----------SIDEBAR---------->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h1>Senior Citizen System</h1>
+      <div class="subtitle">Admin Panel</div>
+    </div>
+    <nav class="nav">
+        <a href="@Url.Action("Index", "Dashboard")"><i class="fa-solid fa-table-columns"></i> Dashboard</a>
+        <a href="@Url.Action("Add", "Seniors")" class="active"><i class="fa-solid fa-user-plus"></i> Add Seniors</a>
+        <a href="@Url.Action("Index", "Seniors")"><i class="fa-solid fa-users"></i> Manage Seniors</a>
+        <a href="@Url.Action("Index", "Verification")"><i class="fa-solid fa-fingerprint"></i> Verification</a>
+        <a href="@Url.Action("Index", "Records")"><i class="fa-solid fa-file-lines"></i> Records</a>
+        <a href="@Url.Action("Index", "Reports")"><i class="fa-solid fa-chart-bar"></i> Reports</a>
+    </nav>
+    <div class="logout">
+      <a href="@Url.Action("Logout", "Account")"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+    </div>
+  </aside>
+  
+  <div class="main-content">
+    <main class="main">
+      <h2>Add Senior Citizen</h2>
+      <div class="desc">Register a new senior citizen in the system</div>
+      
+      <form class="form-card" id="registrationForm" autocomplete="off" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <div class="form-title">Registration Form</div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fullname">Full Name *</label>
+            <input type="text" id="fullname" name="FullName" placeholder="Enter full name" required>
+          </div>
+          <div class="form-group">
+            <label for="senior_id">Senior Citizen ID Number</label>
+            <input type="text" id="senior_id" name="SeniorIdNumber" placeholder="Auto-generated if empty" readonly>
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="dob">Date of Birth *</label>
+            <input type="date" id="dob" name="DateOfBirth" placeholder="dd/mm/yyyy" required>
+          </div>
+          <div class="form-group">
+            <label for="contact">Contact Number *</label>
+            <input type="tel" id="contact" name="ContactNumber" placeholder="09123456789" required>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="address">Address *</label>
+          <textarea id="address" name="Address" placeholder="Enter complete address" required></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label for="voters_id" class="upload-label">Voter's ID Upload</label>
+          <button type="button" class="upload-btn" id="uploadVotersIdBtn">
+            <i class="fa-solid fa-upload"></i> Upload Voter's ID
+          </button>
+          <input type="file" id="voters_id" name="voters_id" accept="image/*,application/pdf" style="display:none;">
+          <span id="votersIdFileName" class="file-name"></span>
+        </div>
+        
+        <div class="form-group">
+          <label class="upload-label">Fingerprint Enrollment</label>
+          <button type="button" class="fingerprint-btn" id="testScannerBtn" style="background: #17a2b8; margin-bottom: 10px;">
+            <i class="fa-solid fa-vial"></i> <span id="testBtnText">Test Scanner Connection</span>
+          </button>
+          <button type="button" class="fingerprint-btn" id="enrollFingerprintBtn">
+            <i class="fa-solid fa-fingerprint"></i> <span id="enrollBtnText">Enroll Fingerprint</span>
+          </button>
+          <div class="note">Fingerprint enrollment is required for assistance verification</div>
+          <div id="fingerprintStatus" class="fingerprint-status"></div>
+        </div>
+        
+        <div class="form-actions">
+          <button type="submit" class="btn-main">Register Senior Citizen</button>
+          <button type="reset" class="btn-clear">Clear Form</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    // Voter's ID upload logic
+    document.getElementById('uploadVotersIdBtn').addEventListener('click', function() {
+      document.getElementById('voters_id').click();
+    });
+    
+    document.getElementById('voters_id').addEventListener('change', function() {
+      const fileName = this.files[0] ? this.files[0].name : '';
+      document.getElementById('votersIdFileName').textContent = fileName;
+    });
+
+    // Fingerprint enrollment logic
+    document.getElementById('testScannerBtn').addEventListener('click', function() {
+      testScannerConnection();
+    });
+    
+    document.getElementById('enrollFingerprintBtn').addEventListener('click', function() {
+      enrollFingerprint();
+    });
+
+    let fingerprintEnrolled = false;
+    let fingerprintId = null;
+
+    // Auto-generate senior ID on page load
+    window.addEventListener('DOMContentLoaded', function() {
+        generateSeniorId();
+    });
+
+    function generateSeniorId() {
+        const timestamp = Date.now().toString().slice(-6);
+        const randomNum = Math.floor(Math.random() * 100).toString().padStart(2, '0');
+        const seniorId = `SC-${timestamp}-${randomNum}`;
+        document.getElementById('senior_id').value = seniorId;
+    }
+
+    async function testScannerConnection() {
+        const btn = document.getElementById('testScannerBtn');
+        const btnText = document.getElementById('testBtnText');
+        const statusElement = document.getElementById('fingerprintStatus');
+        
+        btn.disabled = true;
+        btnText.textContent = 'Testing...';
+        statusElement.textContent = '⏳ Testing scanner connection...';
+        statusElement.className = 'fingerprint-status status-info';
+        
+        try {
+            const response = await fetch('@Url.Action("TestScannerQuick", "Fingerprint")', {
+                method: 'GET'
+            });
+            
+            const data = await response.json();
+            console.log('Scanner test result:', data);
+            
+            if (data.success) {
+                statusElement.textContent = data.message;
+                statusElement.className = 'fingerprint-status status-success';
+                btnText.textContent = 'Test Again';
+                
+                // Auto-scroll to enrollment button
+                document.getElementById('enrollFingerprintBtn').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else {
+                statusElement.textContent = data.message;
+                statusElement.className = 'fingerprint-status status-error';
+                btnText.textContent = 'Retry Test';
+                
+                // Show detailed troubleshooting
+                if (data.deviceCount === 0) {
+                    setTimeout(() => {
+                        alert('⚠️ Scanner Not Detected!\n\n' +
+                              'Troubleshooting Steps:\n' +
+                              '1. Check if scanner USB cable is plugged in\n' +
+                              '2. Try a different USB port\n' +
+                              '3. Check Device Manager for "ZKTeco" device\n' +
+                              '4. Restart the scanner (unplug and replug)\n' +
+                              '5. Restart IIS Express (Stop debugging and run again)');
+                    }, 500);
+                }
+            }
+        } catch (error) {
+            console.error('Scanner test error:', error);
+            statusElement.textContent = '❌ Error: ' + error.message;
+            statusElement.className = 'fingerprint-status status-error';
+            btnText.textContent = 'Retry Test';
+        }
+        
+        btn.disabled = false;
+    }
+
+    async function enrollFingerprint() {
+        const btn = document.getElementById('enrollFingerprintBtn');
+        const btnText = document.getElementById('enrollBtnText');
+        const statusElement = document.getElementById('fingerprintStatus');
+        
+        // Disable button during enrollment
+        btn.disabled = true;
+        btnText.textContent = 'Initializing...';
+        statusElement.textContent = ' Initializing scanner... Please wait.';
+        statusElement.className = 'fingerprint-status status-info';
+        
+        try {
+            console.log('Direct enrollment - calling FingerprintController...');
+            
+            // Step 1: First verify form has minimum required data
+            const fullName = document.getElementById('fullname').value.trim();
+            if (!fullName) {
+                statusElement.textContent = '✗ Please enter the senior citizen\'s name first';
+                statusElement.className = 'fingerprint-status status-error';
+                btnText.textContent = 'Enroll Fingerprint';
+                btn.disabled = false;
+                return;
+            }
+            
+            // Step 2: Save the senior record first (without redirect)
+            statusElement.textContent = ' Saving senior record...';
+            const formData = new FormData(document.getElementById('registrationForm'));
+            
+            const saveResponse = await fetch('@Url.Action("AddQuick", "Seniors")', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const saveResult = await saveResponse.json();
+            
+            if (!saveResult.success) {
+                throw new Error(saveResult.message || 'Failed to save senior record');
+            }
+            
+            const seniorId = saveResult.seniorId;
+            console.log('Senior saved with ID:', seniorId);
+            
+            // Step 3: Now enroll the fingerprint
+            statusElement.textContent = ' Ready! Place your finger on the scanner (requires 3 scans)...';
+            btnText.textContent = 'Scanning...';
+            
+            const enrollResponse = await fetch('@Url.Action("EnrollFingerprint", "Fingerprint")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: `seniorId=${seniorId}&fingerPosition=Right%20Thumb`
+            });
+            
+            const enrollData = await enrollResponse.json();
+            console.log('Enrollment result:', enrollData);
+            
+            if (enrollData.success) {
+                fingerprintEnrolled = true;
+                fingerprintId = enrollData.fingerprintId;
+                statusElement.textContent = `SUCCESS! ${fullName} enrolled with fingerprint!`;
+                statusElement.className = 'fingerprint-status status-success';
+                btnText.textContent = 'Enroll Next Senior';
+                
+                // Auto-clear form after 2 seconds for next enrollment
+                setTimeout(() => {
+                    clearFormForNext();
+                }, 2000);
+            } else {
+                statusElement.textContent = 'Fingerprint enrollment failed: ' + enrollData.message;
+                statusElement.className = 'fingerprint-status status-error';
+                btnText.textContent = 'Try Again';
+                
+                // Offer to skip fingerprint and continue
+                if (confirm('Fingerprint enrollment failed. Senior record was saved. Continue with next senior?')) {
+                    clearFormForNext();
+                }
+            }
+        } catch (error) {
+            console.error('Enrollment error:', error);
+            statusElement.textContent = ' Error: ' + error.message;
+            statusElement.className = 'fingerprint-status status-error';
+            btnText.textContent = 'Try Again';
+        }
+        
+        btn.disabled = false;
+    }
+    
+    function clearFormForNext() {
+        // Clear the form but keep it ready for next enrollment
+        document.getElementById('registrationForm').reset();
+        generateSeniorId();
+        fingerprintEnrolled = false;
+        fingerprintId = null;
+        
+        const statusElement = document.getElementById('fingerprintStatus');
+        statusElement.textContent = ' Ready for next senior citizen';
+        statusElement.className = 'fingerprint-status status-success';
+        
+        document.getElementById('votersIdFileName').textContent = '';
+        
+        // Focus on name field for quick data entry
+        document.getElementById('fullname').focus();
+        
+        console.log('Form cleared - ready for next enrollment');
+    }
+
+    // Handle form submission (fallback - use "Enroll Fingerprint" button for batch enrollment)
+    document.getElementById('registrationForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const submitBtn = document.querySelector('.btn-main');
+        
+        // Disable submit button
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Registering...';
+        
+        try {
+            const formData = new FormData(this);
+            
+            const response = await fetch('@Url.Action("AddQuick", "Seniors")', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                alert('Senior citizen registered successfully (without fingerprint)!');
+                clearFormForNext();
+            } else {
+                showError(data.message || 'Registration failed. Please try again.');
+            }
+        } catch (error) {
+            console.error('Registration error:', error);
+            showError('Registration error. Please try again.');
+        }
+        
+        // Re-enable submit button
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Register Senior Citizen';
+    });
+
+    function showError(message) {
+        alert('Error: ' + message);
+    }
+
+    // Sidebar toggle functionality
+    const toggleBtn = document.querySelector('.menu-toggle');
+    const sidebar = document.querySelector('.sidebar');
+    const mainContent = document.querySelector('.main-content');
+
+    toggleBtn.addEventListener('click', () => {
+      sidebar.classList.toggle('active');
+      // Hide toggle when sidebar is open
+      if (sidebar.classList.contains('active')) {
+        toggleBtn.classList.add('hidden');
+      }
+    });
+
+    // Close sidebar when clicking outside on mobile
+    document.addEventListener('click', function(event) {
+      const isClickInsideSidebar = sidebar.contains(event.target);
+      const isClickInsideToggle = toggleBtn.contains(event.target);
+      
+      if (window.innerWidth <= 900 && 
+          !isClickInsideSidebar && 
+          !isClickInsideToggle && 
+          sidebar.classList.contains('active')) {
+        sidebar.classList.remove('active');
+        toggleBtn.classList.remove('hidden');
+      }
+    });
+    
+    // Handle window resize
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 900) {
+        sidebar.classList.remove('active');
+        toggleBtn.classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>

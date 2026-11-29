@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{B8F9C3E2-8A5D-4F3E-9B2C-1D5E6F7A8B9C}</ProjectGuid>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>ScannerBridge</RootNamespace>
+    <AssemblyName>ScannerBridge</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>x86</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <Prefer32Bit>true</Prefer32Bit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data" />
+    <Reference Include="libzkfpcsharp">
+      <HintPath>..\CitizenAssistance\CitizenAssistance\bin\libzkfpcsharp.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <PropertyGroup>
+    <PostBuildEvent>if exist "$(ProjectDir)..\CitizenAssistance\CitizenAssistance\bin\libzkfpcsharp.dll" copy /Y "$(ProjectDir)..\CitizenAssistance\CitizenAssistance\bin\libzkfpcsharp.dll" "$(TargetDir)"
+if exist "$(ProjectDir)..\CitizenAssistance\CitizenAssistance\bin\libzkfp.dll" copy /Y "$(ProjectDir)..\CitizenAssistance\CitizenAssistance\bin\libzkfp.dll" "$(TargetDir)"
+if exist "$(ProjectDir)..\CitizenAssistance\CitizenAssistance\bin\libzksensorcore.dll" copy /Y "$(ProjectDir)..\CitizenAssistance\CitizenAssistance\bin\libzksensorcore.dll" "$(TargetDir)"
+if exist "$(ProjectDir)..\CitizenAssistance\CitizenAssistance\bin\ZKFPCap.dll" copy /Y "$(ProjectDir)..\CitizenAssistance\CitizenAssistance\bin\ZKFPCap.dll" "$(TargetDir)"
+if exist "$(ProjectDir)..\CitizenAssistance\CitizenAssistance\bin\zkfputil.dll" copy /Y "$(ProjectDir)..\CitizenAssistance\CitizenAssistance\bin\zkfputil.dll" "$(TargetDir)"</PostBuildEvent>
+  </PropertyGroup>
+</Project>

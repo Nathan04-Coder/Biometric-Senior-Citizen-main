@@ -1,0 +1,1249 @@
+﻿@{
+    ViewData["Title"] = "Manage Senior Citizens";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Senior Citizen System - Manage Seniors</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css?family=Inter:400,500,600,700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Inter', Arial, sans-serif;
+            background: #f8f9fa;
+            color: #222;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: #fafbfc;
+            border-right: 1px solid #ececec;
+            display: flex;
+            flex-direction: column;
+            padding: 0 0 16px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 32px 24px 0 24px;
+        }
+
+            .sidebar-header h1 {
+                font-size: 1.2rem;
+                font-weight: 700;
+                margin: 0 0 4px 0;
+            }
+
+            .sidebar-header .subtitle {
+                font-size: 1rem;
+                color: #888;
+                font-weight: 400;
+            }
+
+        .nav {
+            margin-top: 32px;
+            flex: 1;
+        }
+
+            .nav a {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                padding: 12px 24px;
+                color: #222;
+                text-decoration: none;
+                font-size: 1rem;
+                border-radius: 8px;
+                margin: 4px 8px;
+                transition: background 0.15s, color 0.15s;
+            }
+
+                .nav a.active, .nav a:hover {
+                    background: #f0f1f3;
+                    color: #4B1979;
+                }
+
+                .nav a i {
+                    min-width: 20px;
+                    text-align: center;
+                }
+
+        .logout {
+            margin-top: auto;
+            padding: 16px 24px 0 24px;
+        }
+
+            .logout a {
+                color: #888;
+                font-size: 1rem;
+                text-decoration: none;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                border-radius: 8px;
+                padding: 10px 0;
+                transition: background 0.15s, color 0.15s;
+            }
+
+                .logout a:hover {
+                    background: #f0f1f3;
+                    color: #4B1979;
+                }
+
+        /* Toggle button */
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            background: #4B1979;
+            color: #fff;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 1.2rem;
+            z-index: 999;
+            cursor: pointer;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+            .menu-toggle.hidden {
+                opacity: 0;
+                transform: translateX(-100px);
+                pointer-events: none;
+            }
+
+
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 40px 48px;
+            overflow-y: auto;
+        }
+
+        .main {
+            background: #f8f9fa;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+            .main h2 {
+                font-size: 2rem;
+                font-weight: 700;
+                margin: 0 0 6px 0;
+                color: #1f2937;
+            }
+
+            .main .desc {
+                color: #6b7280;
+                font-size: 1rem;
+                margin-bottom: 32px;
+            }
+
+        .content-card {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            overflow: visible;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            gap: 20px;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1f2937;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .search-box {
+            padding: 11px 14px 11px 40px;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            width: 320px;
+            font-size: 0.95rem;
+            background: #f9fafb url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="%23888" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/></svg>') no-repeat 12px center;
+            outline: none;
+            transition: all 0.15s;
+            font-family: 'Inter', Arial, sans-serif;
+            flex-shrink: 0;
+        }
+
+            .search-box:focus {
+                border: 1.5px solid #4B1979;
+                background-color: #fff;
+            }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 4px;
+            display: block;
+        }
+
+        .seniors-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+            table-layout: auto;
+            min-width: 900px;
+        }
+
+            .seniors-table th {
+                text-align: left;
+                padding: 16px 12px;
+                border-bottom: 1px solid #e5e7eb;
+                font-weight: 600;
+                font-size: 0.875rem;
+                color: #6b7280;
+                white-space: nowrap;
+                background: transparent;
+            }
+
+            .seniors-table td {
+                padding: 20px 12px;
+                border-bottom: 1px solid #f3f4f6;
+                font-size: 0.9375rem;
+                color: #1f2937;
+                vertical-align: middle;
+            }
+
+            .seniors-table tbody tr:last-child td {
+                border-bottom: none;
+            }
+
+            .seniors-table tr:hover {
+                background: #fafbfc;
+                transition: background 0.15s ease;
+            }
+
+        .badge {
+            padding: 5px 12px;
+            border-radius: 12px;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-enrolled {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .badge-pending {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+        }
+
+        .btn-view {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+            .btn-view:hover {
+                background: #bfdbfe;
+                color: #1e3a8a;
+            }
+
+        .btn-edit {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+            .btn-edit:hover {
+                background: #a7f3d0;
+                color: #064e3b;
+            }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+            .btn-delete:hover {
+                background: #fecaca;
+                color: #7f1d1d;
+            }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #9ca3af;
+            display: none;
+        }
+
+            .empty-state.show {
+                display: block;
+            }
+
+            .empty-state i {
+                font-size: 3rem;
+                margin-bottom: 16px;
+                color: #d1d5db;
+                display: block;
+            }
+
+            .empty-state p {
+                font-size: 1rem;
+                margin: 8px 0 0 0;
+                color: #6b7280;
+            }
+
+        .loading {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease-out;
+            overflow: hidden;
+        }
+
+        @@keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 24px 28px 20px 28px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #111827;
+            margin: 0 0 4px 0;
+        }
+
+        .modal-subtitle {
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin: 0;
+        }
+
+        .modal-close {
+            background: #f3f4f6;
+            border: none;
+            border-radius: 6px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            flex-shrink: 0;
+        }
+
+            .modal-close:hover {
+                background: #e5e7eb;
+            }
+
+            .modal-close i {
+                color: #6b7280;
+                font-size: 16px;
+            }
+
+        .modal-body {
+            padding: 24px 28px 28px 28px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-label {
+            font-size: 0.85rem;
+            color: #6b7280;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .detail-value {
+            font-size: 0.95rem;
+            color: #111827;
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        .detail-item.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .fingerprint-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+            .fingerprint-status.not-enrolled {
+                background: #fef3c7;
+                color: #92400e;
+            }
+
+            .fingerprint-status.enrolled {
+                background: #d1fae5;
+                color: #065f46;
+            }
+
+        /* Voter's ID Section Styles */
+        .voters-id-section {
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .voters-id-container {
+            border: 2px dashed #e5e7eb;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            background: #fafbfc;
+            transition: all 0.2s ease;
+        }
+
+        .voters-id-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .voters-id-image {
+            max-width: 100%;
+            max-height: 250px;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+            .voters-id-image:hover {
+                transform: scale(1.02);
+            }
+
+        .voters-id-filename {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        /* Image Modal Styles */
+        .image-modal {
+            display: none;
+            position: fixed;
+            z-index: 2001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+        }
+
+        .image-modal-content {
+            position: relative;
+            margin: auto;
+            padding: 20px;
+            width: 90%;
+            max-width: 700px;
+            height: 85%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-modal img {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 6px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .image-modal-close {
+            position: absolute;
+            top: 20px;
+            right: 28px;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 2002;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s ease;
+        }
+
+            .image-modal-close:hover {
+                background: rgba(0, 0, 0, 0.7);
+            }
+
+        /* Edit Form Styles */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-input {
+            padding: 11px 14px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-family: 'Inter', sans-serif;
+            background: #fafbfc;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+            .form-input:focus {
+                outline: none;
+                border-color: #4B1979;
+                box-shadow: 0 0 0 3px rgba(75, 25, 121, 0.1);
+                background: white;
+            }
+
+            .form-input:invalid {
+                border-color: #ef4444;
+            }
+
+        .form-actions {
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .btn-cancel {
+            padding: 10px 20px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background: white;
+            color: #6b7280;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+            .btn-cancel:hover {
+                background: #f9fafb;
+                border-color: #9ca3af;
+            }
+
+        .btn-save {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #4B1979;
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+            .btn-save:hover {
+                background: #3d1363;
+                transform: translateY(-1px);
+                box-shadow: 0 2px 8px rgba(75, 25, 121, 0.2);
+            }
+
+            .btn-save:disabled {
+                background: #9ca3af;
+                cursor: not-allowed;
+                transform: none;
+                box-shadow: none;
+            }
+
+        /* Responsive styles */
+        @@media (max-width: 1200px) {
+            .main-content {
+                padding: 32px 40px;
+            }
+
+            .card-header {
+                flex-wrap: nowrap;
+            }
+        }
+
+        @@media (max-width: 900px) {
+            .menu-toggle {
+                display: block;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+                .sidebar.active {
+                    transform: translateX(0);
+                }
+
+            .main-content {
+                margin-left: 0;
+                padding: 80px 24px 32px 24px;
+            }
+
+            .card-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+            }
+
+            .card-title {
+                width: 100%;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .seniors-table {
+                font-size: 0.85rem;
+            }
+
+                .seniors-table th,
+                .seniors-table td {
+                    padding: 12px 8px;
+                }
+        }
+
+        @@media (max-width: 600px) {
+            .detail-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .detail-item.full-width {
+                grid-column: 1;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+            }
+
+            .modal-header, .modal-body {
+                padding: 20px;
+            }
+
+            .action-btn {
+                width: 30px;
+                height: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Toggle button (mobile) -->
+    <button class="menu-toggle"><i class="fa-solid fa-bars"></i></button>
+
+    <!----------SIDEBAR---------->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h1>Senior Citizen System</h1>
+            <div class="subtitle">Admin Panel</div>
+        </div>
+        <nav class="nav">
+            <a href="@Url.Action("Index", "Dashboard")"><i class="fa-solid fa-table-columns"></i> Dashboard</a>
+            <a href="@Url.Action("Add", "Seniors")"><i class="fa-solid fa-user-plus"></i> Add Seniors</a>
+            <a href="@Url.Action("Index", "Seniors")" class="active"><i class="fa-solid fa-users"></i> Manage Seniors</a>
+            <a href="@Url.Action("Index", "Verification")"><i class="fa-solid fa-fingerprint"></i> Verification</a>
+            <a href="@Url.Action("Index", "Records")"><i class="fa-solid fa-file-lines"></i> Records</a>
+            <a href="@Url.Action("Index", "Reports")"><i class="fa-solid fa-chart-bar"></i> Reports</a>
+        </nav>
+        <div class="logout">
+            <a href="@Url.Action("Logout", "Account")"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+        </div>
+    </aside>
+
+    <div class="main-content">
+        <main class="main">
+            <h2>Manage Senior Citizens</h2>
+            <div class="desc">View, edit, and manage all registered senior citizens</div>
+
+            <div class="content-card">
+                <div class="card-header">
+                    <div class="card-title">Registered Seniors (<span id="totalCount">0</span>)</div>
+                    <input type="text" id="searchBox" class="search-box" placeholder="Search by name, ID, or contact...">
+                </div>
+
+                <div id="loadingMessage" class="loading">
+                    <i class="fas fa-spinner fa-spin"></i> Loading seniors...
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="seniors-table" id="seniorsTable" style="display: none;">
+                        <thead>
+                            <tr>
+                                <th>Full Name</th>
+                                <th>Senior ID</th>
+                                <th>Age</th>
+                                <th>Contact</th>
+                                <th>Status</th>
+                                <th>Registration Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="seniorsTableBody">
+                            <!-- Data will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="emptyState" class="empty-state" style="display: none;">
+                    <i class="fas fa-users"></i>
+                    <p>No senior citizens registered yet.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Senior Details Modal -->
+    <div id="seniorModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h2 class="modal-title">Senior Citizen Details</h2>
+                    <p class="modal-subtitle">View complete information for the selected senior citizen</p>
+                </div>
+                <button class="modal-close" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <span class="detail-label">Full Name</span>
+                        <span class="detail-value" id="modalFullName">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Senior ID</span>
+                        <span class="detail-value" id="modalSeniorId">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Date of Birth</span>
+                        <span class="detail-value" id="modalDateOfBirth">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Age</span>
+                        <span class="detail-value" id="modalAge">-</span>
+                    </div>
+                    <div class="detail-item full-width">
+                        <span class="detail-label">Address</span>
+                        <span class="detail-value" id="modalAddress">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Contact Number</span>
+                        <span class="detail-value" id="modalContact">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Fingerprint Status</span>
+                        <span class="detail-value">
+                            <span id="modalFingerprintStatus" class="fingerprint-status not-enrolled">Not Enrolled</span>
+                        </span>
+                    </div>
+                    <div class="detail-item full-width">
+                        <span class="detail-label">Registration Date</span>
+                        <span class="detail-value" id="modalRegistrationDate">-</span>
+                    </div>
+                </div>
+
+                <!-- Voter's ID Section -->
+                <div class="voters-id-section">
+                    <div class="detail-label" style="margin-bottom: 12px; font-size: 1rem; font-weight: 600;">Voter's ID Document</div>
+                    <div id="votersIdContainer" class="voters-id-container">
+                        <div class="voters-id-placeholder">
+                            <i class="fas fa-id-card" style="font-size: 2rem; color: #d1d5db; margin-bottom: 10px;"></i>
+                            <p style="color: #6b7280; margin: 0; font-size: 0.95rem;">No voter's ID uploaded</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Modal for Voter's ID -->
+    <div id="imageModal" class="image-modal">
+        <div class="image-modal-content">
+            <span class="image-modal-close" onclick="closeImageModal()">&times;</span>
+            <img id="modalImage" src="" alt="Voter's ID">
+        </div>
+    </div>
+
+    <!-- Edit Senior Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h2 class="modal-title">Edit Senior Citizen</h2>
+                    <p class="modal-subtitle">Update information for the selected senior citizen</p>
+                </div>
+                <button class="modal-close" onclick="closeEditModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="editSeniorForm" style="display: grid; gap: 18px;">
+                    <input type="hidden" id="editSeniorIdHidden" name="senior_id">
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                        <div class="form-group">
+                            <label for="editFullName" class="detail-label">Full Name</label>
+                            <input type="text" id="editFullName" name="full_name" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editSeniorIdNumber" class="detail-label">Senior ID</label>
+                            <input type="text" id="editSeniorIdNumber" name="senior_id_number" class="form-input" required>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                        <div class="form-group">
+                            <label for="editDateOfBirth" class="detail-label">Date of Birth</label>
+                            <input type="date" id="editDateOfBirth" name="date_of_birth" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editContactNumber" class="detail-label">Contact Number</label>
+                            <input type="text" id="editContactNumber" name="contact_number" class="form-input">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editAddress" class="detail-label">Address</label>
+                        <textarea id="editAddress" name="address" class="form-input" rows="3" required></textarea>
+                    </div>
+
+                    <div class="form-actions" style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 4px;">
+                        <button type="button" class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+                        <button type="submit" class="btn-save">Update Senior</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // Mobile menu toggle
+    document.querySelector('.menu-toggle').addEventListener('click', function() {
+      document.querySelector('.sidebar').classList.toggle('active');
+    });
+
+    // Close sidebar when clicking outside on mobile
+    document.addEventListener('click', function(event) {
+      const sidebar = document.querySelector('.sidebar');
+      const toggle = document.querySelector('.menu-toggle');
+      if (window.innerWidth <= 900 && !sidebar.contains(event.target) && !toggle.contains(event.target)) {
+        sidebar.classList.remove('active');
+      }
+    });
+
+    let allSeniors = [];
+    let currentEditingSeniorId = null;
+
+    // Function to calculate age (matches Dashboard logic)
+    // Helper function to parse Microsoft JSON date format
+    function parseJsonDate(dateString) {
+      if (!dateString) return null;
+      // Handle Microsoft JSON date format: /Date(milliseconds)/
+      const match = /\/Date\((-?\d+)\)\//.exec(dateString);
+      if (match) {
+        return new Date(parseInt(match[1]));
+      }
+      // Fallback to standard date parsing
+      return new Date(dateString);
+    }
+
+    function calculateAge(birthDate) {
+      if (!birthDate) return 'N/A';
+      const birth = parseJsonDate(birthDate);
+      if (!birth || isNaN(birth.getTime())) return 'N/A';
+
+      const today = new Date();
+      let age = today.getFullYear() - birth.getFullYear();
+      const monthDiff = today.getMonth() - birth.getMonth();
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+        age--;
+      }
+      return age;
+    }
+
+    // Function to format date (matches Dashboard logic)
+    function formatDate(dateString) {
+      if (!dateString) return 'N/A';
+      const date = parseJsonDate(dateString);
+      if (!date || isNaN(date.getTime())) return 'N/A';
+      const options = { year: 'numeric', month: 'short', day: 'numeric' };
+      return date.toLocaleDateString('en-US', options);
+    }
+
+    // Function to load seniors
+    function loadSeniors() {
+      const loadingMsg = document.getElementById('loadingMessage');
+      const emptyState = document.getElementById('emptyState');
+      const table = document.getElementById('seniorsTable');
+
+      loadingMsg.style.display = 'block';
+      emptyState.style.display = 'none';
+      table.style.display = 'none';
+
+      fetch('@Url.Action("GetAll", "Seniors")')
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Network response was not ok');
+          }
+          return response.json();
+        })
+        .then(data => {
+          allSeniors = data || [];
+
+          document.getElementById('totalCount').textContent = allSeniors.length;
+          loadingMsg.style.display = 'none';
+
+          // Always show table with headers
+          emptyState.style.display = 'none';
+          table.style.display = 'table';
+
+          if (allSeniors.length === 0) {
+            // Show empty message in tbody
+            const tbody = document.getElementById('seniorsTableBody');
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px; color: #94a3b8;"><i class="fas fa-users" style="font-size: 48px; margin-bottom: 15px; display: block;"></i>No seniors registered yet. Click "Add Senior" to get started.</td></tr>';
+          } else {
+            displaySeniors(allSeniors);
+          }
+        })
+        .catch(error => {
+          console.error('Error loading seniors:', error);
+          loadingMsg.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Error loading data. Please refresh the page.';
+          loadingMsg.style.color = '#dc2626';
+        });
+    }
+
+    // Function to display seniors (matches Dashboard format)
+    function displaySeniors(seniors) {
+      const tbody = document.getElementById('seniorsTableBody');
+      tbody.innerHTML = '';
+
+      seniors.forEach(senior => {
+        // Calculate age using helper function (same as Dashboard)
+        const age = calculateAge(senior.DateOfBirth);
+        const ageDisplay = age !== 'N/A' ? age + ' years' : 'N/A';
+
+        // Format registration date using helper function (same as Dashboard)
+        const regDateValue = senior.RegistrationDate || senior.RegisteredAt;
+        const regDate = formatDate(regDateValue);
+
+        const status = senior.FingerprintEnrolled ? 'Enrolled' : 'Pending';
+
+        const row = document.createElement('tr');
+        row.innerHTML = '<td>' + (senior.FullName || '') + '</td>' +
+                       '<td>' + (senior.SeniorIDNumber || '') + '</td>' +
+                       '<td>' + ageDisplay + '</td>' +
+                       '<td>' + (senior.ContactNumber || 'N/A') + '</td>' +
+                       '<td><span class="badge badge-' + status.toLowerCase() + '">' + status + '</span></td>' +
+                       '<td>' + regDate + '</td>' +
+                       '<td class="actions">' +
+                       '  <div class="action-btns">' +
+                       '    <button class="action-btn btn-view" title="View Details" onclick="viewSenior(' + senior.SeniorID + ')">' +
+                       '      <i class="fa-solid fa-eye"></i>' +
+                       '    </button>' +
+                       '    <button class="action-btn btn-edit" title="Edit" onclick="editSenior(' + senior.SeniorID + ')">' +
+                       '      <i class="fa-solid fa-pen"></i>' +
+                       '    </button>' +
+                       '    <button class="action-btn btn-delete" title="Delete" onclick="deleteSenior(' + senior.SeniorID + ')">' +
+                       '      <i class="fa-solid fa-trash"></i>' +
+                       '    </button>' +
+                       '  </div>' +
+                       '</td>';
+        tbody.appendChild(row);
+      });
+    }
+
+    // Search functionality
+    document.getElementById('searchBox').addEventListener('input', function(e) {
+      const searchTerm = e.target.value.toLowerCase();
+      const filtered = allSeniors.filter(senior => {
+        return (senior.FullName && senior.FullName.toLowerCase().includes(searchTerm)) ||
+               (senior.SeniorIDNumber && senior.SeniorIDNumber.toLowerCase().includes(searchTerm)) ||
+               (senior.ContactNumber && senior.ContactNumber.includes(searchTerm));
+      });
+      const emptyState = document.getElementById('emptyState');
+      const table = document.getElementById('seniorsTable');
+
+      // Always show table with headers
+      emptyState.style.display = 'none';
+      table.style.display = 'table';
+
+      if (filtered.length === 0) {
+        // Show no results message in tbody
+        const tbody = document.getElementById('seniorsTableBody');
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px; color: #94a3b8;"><i class="fas fa-search" style="font-size: 48px; margin-bottom: 15px; display: block;"></i>No results found for "' + e.target.value + '"</td></tr>';
+      } else {
+        displaySeniors(filtered);
+      }
+    });
+
+    // View senior details
+    function viewSenior(id) {
+      const senior = allSeniors.find(s => s.SeniorID === id);
+      if (!senior) return;
+
+      document.getElementById('modalFullName').textContent = senior.FullName || '-';
+      document.getElementById('modalSeniorId').textContent = senior.SeniorIDNumber || '-';
+      document.getElementById('modalDateOfBirth').textContent = formatDate(senior.DateOfBirth);
+
+      const age = calculateAge(senior.DateOfBirth);
+      document.getElementById('modalAge').textContent = age !== 'N/A' ? age + ' years' : 'N/A';
+
+      document.getElementById('modalAddress').textContent = senior.Address || '-';
+      document.getElementById('modalContact').textContent = senior.ContactNumber || '-';
+
+      const regDateValue = senior.RegistrationDate || senior.RegisteredAt;
+      document.getElementById('modalRegistrationDate').textContent = formatDate(regDateValue);
+
+      const fingerprintStatus = document.getElementById('modalFingerprintStatus');
+      if (senior.FingerprintEnrolled) {
+        fingerprintStatus.textContent = 'Enrolled';
+        fingerprintStatus.className = 'fingerprint-status enrolled';
+      } else {
+        fingerprintStatus.textContent = 'Not Enrolled';
+        fingerprintStatus.className = 'fingerprint-status not-enrolled';
+      }
+
+      // Handle voter's ID image
+      const votersIdContainer = document.getElementById('votersIdContainer');
+      if (senior.VotersIDPath || senior.VotersIdPath) {
+        const idPath = senior.VotersIDPath || senior.VotersIdPath;
+        votersIdContainer.innerHTML = '<img src="' + idPath + '" alt="Voter\'s ID" class="voters-id-image" onclick="openImageModal(\'' + idPath + '\')">' +
+          '<div class="voters-id-filename">Click to view full size</div>';
+      } else {
+        votersIdContainer.innerHTML = '<div class="voters-id-placeholder">' +
+          '<i class="fas fa-id-card" style="font-size: 2rem; color: #d1d5db; margin-bottom: 10px;"></i>' +
+          '<p style="color: #6b7280; margin: 0; font-size: 0.95rem;">No voter\'s ID uploaded</p>' +
+          '</div>';
+      }
+
+      document.getElementById('seniorModal').style.display = 'block';
+      document.body.style.overflow = 'hidden';
+    }
+
+    // Edit senior
+    function editSenior(id) {
+      const senior = allSeniors.find(s => s.SeniorID === id);
+      if (!senior) return;
+
+      currentEditingSeniorId = id;
+
+      document.getElementById('editSeniorIdHidden').value = senior.SeniorID;
+      document.getElementById('editFullName').value = senior.FullName || '';
+      document.getElementById('editSeniorIdNumber').value = senior.SeniorIDNumber || '';
+      document.getElementById('editDateOfBirth').value = senior.DateOfBirth ? senior.DateOfBirth.split('T')[0] : '';
+      document.getElementById('editContactNumber').value = senior.ContactNumber || '';
+      document.getElementById('editAddress').value = senior.Address || '';
+
+      document.getElementById('editModal').style.display = 'block';
+      document.body.style.overflow = 'hidden';
+    }
+
+    // Delete senior
+    function deleteSenior(id) {
+      const senior = allSeniors.find(s => s.SeniorID === id);
+      if (!senior) return;
+
+      if (confirm(`Are you sure you want to delete ${senior.FullName}'s record? This action cannot be undone.`)) {
+        fetch('@Url.Action("Delete", "Seniors")/' + id, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          }
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            alert('Senior citizen record deleted successfully');
+            loadSeniors();
+          } else {
+            alert('Error deleting record: ' + (data.message || 'Unknown error'));
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          alert('Error deleting record. Please try again.');
+        });
+      }
+    }
+
+    // Handle edit form submission
+    document.getElementById('editSeniorForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const formData = {
+        SeniorID: currentEditingSeniorId,
+        FullName: document.getElementById('editFullName').value,
+        SeniorIDNumber: document.getElementById('editSeniorIdNumber').value,
+        DateOfBirth: document.getElementById('editDateOfBirth').value,
+        ContactNumber: document.getElementById('editContactNumber').value,
+        Address: document.getElementById('editAddress').value
+      };
+
+      fetch('@Url.Action("Update", "Seniors")', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData)
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          alert('Senior citizen information updated successfully');
+          closeEditModal();
+          loadSeniors();
+        } else {
+          alert('Error updating record: ' + (data.message || 'Unknown error'));
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        alert('Error updating record. Please try again.');
+      });
+    });
+
+    // Modal functions
+    function closeModal() {
+      document.getElementById('seniorModal').style.display = 'none';
+      document.body.style.overflow = 'auto';
+    }
+
+    function closeImageModal() {
+      document.getElementById('imageModal').style.display = 'none';
+      document.body.style.overflow = 'auto';
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').style.display = 'none';
+      document.body.style.overflow = 'auto';
+      currentEditingSeniorId = null;
+    }
+
+    function openImageModal(imageSrc) {
+      document.getElementById('imageModal').style.display = 'block';
+      document.getElementById('modalImage').src = imageSrc;
+      document.body.style.overflow = 'hidden';
+    }
+
+    // Close modals when clicking outside
+    window.onclick = function(event) {
+      const seniorModal = document.getElementById('seniorModal');
+      const editModal = document.getElementById('editModal');
+      const imageModal = document.getElementById('imageModal');
+
+      if (event.target == seniorModal) {
+        closeModal();
+      }
+      if (event.target == editModal) {
+        closeEditModal();
+      }
+      if (event.target == imageModal) {
+        closeImageModal();
+      }
+    }
+
+    // Load data on page load
+    window.addEventListener('DOMContentLoaded', function() {
+      loadSeniors();
+    });
+    </script>
+</body>
+</html>

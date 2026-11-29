@@ -1,0 +1,488 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Senior Citizen System - Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css?family=Inter:400,600,700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Inter', Arial, sans-serif;
+            background: #f8f9fa;
+            color: #222;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: #fafbfc;
+            border-right: 1px solid #ececec;
+            display: flex;
+            flex-direction: column;
+            padding: 0 0 16px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 32px 24px 0 24px;
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin: 0 0 4px 0;
+        }
+
+        .sidebar-header .subtitle {
+            font-size: 1rem;
+            color: #888;
+            font-weight: 400;
+        }
+
+        .nav {
+            margin-top: 32px;
+            flex: 1;
+        }
+
+        .nav a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 24px;
+            color: #222;
+            text-decoration: none;
+            font-size: 1rem;
+            border-radius: 8px;
+            margin: 4px 8px;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .nav a.active, .nav a:hover {
+            background: #f0f1f3;
+            color: #4B1979;
+        }
+
+        .nav a i {
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .logout {
+            margin-top: auto;
+            padding: 16px 24px 0 24px;
+        }
+
+        .logout a {
+            color: #888;
+            font-size: 1rem;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-radius: 8px;
+            padding: 10px 0;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .logout a:hover {
+            background: #f0f1f3;
+            color: #4B1979;
+        }
+
+        /* Toggle button */
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            background: #4B1979;
+            color: #fff;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 1.2rem;
+            z-index: 999;
+            cursor: pointer;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .menu-toggle.hidden {
+            opacity: 0;
+            transform: translateX(-100px);
+            pointer-events: none;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .main {
+            flex: 1;
+            padding: 40px 48px 0 48px;
+            background: #f8f9fa;
+            margin-left: 260px;
+            width: calc(100% - 260px);
+            box-sizing: border-box;
+        }
+
+        .main h2 {
+            font-size: 2.0rem;
+            font-weight: 700;
+            margin: 0 0 6px 0;
+        }
+
+        .main .desc {
+            color: #7a7a7a;
+            font-size: 1.1rem;
+            margin-bottom: 32px;
+        }
+
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid #ececec;
+            border-radius: 16px;
+            padding: 28px 24px 20px 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .card .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #222;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card .card-title i {
+            color: #b7a3d6;
+            font-size: 1.2rem;
+        }
+
+        .card .card-value {
+            font-size: 2.1rem;
+            font-weight: 700;
+            color: #222;
+        }
+
+        .card .card-sub {
+            color: #888;
+            font-size: 0.98rem;
+        }
+
+        .recent-box {
+            background: #fff;
+            border: 1px solid #ececec;
+            border-radius: 16px;
+            padding: 24px 32px;
+            margin-bottom: 32px;
+            overflow-x: auto;
+        }
+
+        .recent-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .recent-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .recent-table th {
+            text-align: left;
+            padding: 12px 16px;
+            border-bottom: 1px solid #ececec;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .recent-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .recent-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Responsive styles */
+        @@media (max-width: 1024px) {
+            .main {
+                padding: 30px 24px 0 24px;
+            }
+        }
+
+        @@media (max-width: 900px) {
+            .sidebar {
+                transform: translateX(-100%);
+                height: 100%;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+                box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 70px 20px 20px 20px;
+                width: 100%;
+            }
+
+            .dashboard-cards {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+        }
+
+        @@media (max-width: 600px) {
+            .main {
+                padding: 60px 16px 16px 16px;
+            }
+
+            .main h2 {
+                font-size: 1.6rem;
+            }
+
+            .main .desc {
+                font-size: 1rem;
+            }
+
+            .card {
+                padding: 20px 16px;
+            }
+
+            .card .card-value {
+                font-size: 1.8rem;
+            }
+
+            .recent-box {
+                padding: 16px;
+            }
+
+            .recent-table th,
+            .recent-table td {
+                padding: 10px 8px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @@media (max-width: 480px) {
+            .recent-table {
+                font-size: 0.85rem;
+                display: block;
+                overflow-x: auto;
+            }
+
+            .card .card-title {
+                font-size: 1rem;
+            }
+
+            .card .card-sub {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toggle button for mobile -->
+    <button class="menu-toggle"><i class="fa-solid fa-bars"></i></button>
+
+    <!----------SIDEBAR---------->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h1>Senior Citizen System</h1>
+            <div class="subtitle">Admin Panel</div>
+        </div>
+        <nav class="nav">
+            <a href="@Url.Action("Index", "Dashboard")" class="active"><i class="fa-solid fa-table-columns"></i> Dashboard</a>
+            <a href="@Url.Action("Add", "Seniors")"><i class="fa-solid fa-user-plus"></i> Add Seniors</a>
+            <a href="@Url.Action("Index", "Seniors")"><i class="fa-solid fa-users"></i> Manage Seniors</a>
+            <a href="@Url.Action("Index", "Verification")"><i class="fa-solid fa-fingerprint"></i> Verification</a>
+            <a href="@Url.Action("Index", "Records")"><i class="fa-solid fa-file-lines"></i> Records</a>
+            <a href="@Url.Action("Index", "Reports")"><i class="fa-solid fa-chart-bar"></i> Reports</a>
+        </nav>
+        <div class="logout">
+            <a href="@Url.Action("Logout", "Account")"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+        </div>
+    </aside>
+    <!-------------------END SIDEBAR-------------------->
+
+    <main class="main">
+        <h2>Dashboard</h2>
+        <div class="desc">Welcome to the Senior Citizen Management System</div>
+
+        <div class="dashboard-cards">
+            <div class="card">
+                <div class="card-title"><i class="fa-solid fa-users"></i> Total Seniors Registered</div>
+                <div class="card-value" id="totalSeniors">0</div>
+                <div class="card-sub"><span id="fingerprintEnrolledText">0</span> with fingerprint enrolled</div>
+            </div>
+            <div class="card">
+                <div class="card-title"><i class="fa-solid fa-coins"></i> Total Assistance Distributed</div>
+                <div class="card-value" id="totalDistributed">₱0</div>
+                <div class="card-sub"><span id="totalRecipientsText">0</span> recipients</div>
+            </div>
+            <div class="card">
+                <div class="card-title"><i class="fa-solid fa-clock"></i> Pending Assistance</div>
+                <div class="card-value" id="pendingCount">0</div>
+                <div class="card-sub">₱<span id="totalPendingAmount">0</span> total pending</div>
+            </div>
+        </div>
+
+        <div class="recent-box">
+            <div class="recent-title">Recent Registrations</div>
+            <div id="errorMessage" class="hidden" style="color: red; padding: 10px; background: #ffeeee; border-radius: 6px; margin-bottom: 16px;">
+                Error loading data. Please try again later.
+            </div>
+            <div id="loadingIndicator" style="padding: 20px; text-align: center;">
+                <i class="fa-solid fa-spinner fa-spin"></i> Loading dashboard data...
+            </div>
+            <div id="dashboardContent" class="hidden">
+                <table class="recent-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Senior ID</th>
+                            <th>Age</th>
+                            <th>Date Registered</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentSeniors">
+                        <!-- Data will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Load dashboard data
+        async function loadDashboardData() {
+            try {
+                const response = await fetch('@Url.Action("GetDashboardData", "Dashboard")');
+                
+                if (!response.ok) {
+                    throw new Error('HTTP error! status: ' + response.status);
+                }
+                
+                const result = await response.json();
+
+                if (result.success) {
+                    const data = result.data;
+
+                    // Update statistics
+                    document.getElementById('totalSeniors').textContent = data.totalSeniors || 0;
+                    document.getElementById('fingerprintEnrolledText').textContent = data.fingerprintEnrolled || 0;
+                    
+                    // Format currency
+                    const formatCurrency = (amount) => '₱' + amount.toLocaleString('en-PH');
+                    
+                    document.getElementById('totalDistributed').textContent = formatCurrency(data.totalDistributed || 0);
+                    document.getElementById('totalRecipientsText').textContent = data.totalRecipients || 0;
+                    
+                    document.getElementById('pendingCount').textContent = data.pendingClaims || 0;
+                    document.getElementById('totalPendingAmount').textContent = (data.totalPendingAmount || 0).toLocaleString('en-PH');
+
+                    // Update recent seniors table
+                    const tbody = document.getElementById('recentSeniors');
+                    tbody.innerHTML = '';
+
+                    if (data.recentRegistrations && data.recentRegistrations.length > 0) {
+                        data.recentRegistrations.forEach(senior => {
+                            const row = document.createElement('tr');
+                            row.innerHTML = '<td>' + (senior.fullName || 'N/A') + '</td>' +
+                                '<td>' + (senior.seniorId || 'N/A') + '</td>' +
+                                '<td>' + (senior.age || 'N/A') + ' years</td>' +
+                                '<td>' + (senior.dateRegistered || 'N/A') + '</td>';
+                            tbody.appendChild(row);
+                        });
+                    } else {
+                        tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 20px;">No recent registrations</td></tr>';
+                    }
+
+                    // Show content, hide loading
+                    document.getElementById('loadingIndicator').style.display = 'none';
+                    document.getElementById('dashboardContent').classList.remove('hidden');
+                } else {
+                    throw new Error(result.message || 'Failed to load dashboard data');
+                }
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                document.getElementById('loadingIndicator').style.display = 'none';
+                const errorEl = document.getElementById('errorMessage');
+                errorEl.textContent = 'Error: ' + error.message + '. Make sure the API server is running.';
+                errorEl.classList.remove('hidden');
+            }
+        }
+
+        // JS to toggle sidebar
+        const toggleBtn = document.querySelector('.menu-toggle');
+        const sidebar = document.querySelector('.sidebar');
+
+        toggleBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+            // Hide toggle when sidebar is open
+            if (sidebar.classList.contains('active')) {
+                toggleBtn.classList.add('hidden');
+            }
+        });
+
+        // Close sidebar when clicking outside of it
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 900 &&
+                !sidebar.contains(e.target) &&
+                !toggleBtn.contains(e.target) &&
+                sidebar.classList.contains('active')) {
+                sidebar.classList.remove('active');
+                toggleBtn.classList.remove('hidden');
+            }
+        });
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 900) {
+                sidebar.classList.remove('active');
+                toggleBtn.classList.remove('hidden');
+            }
+        });
+
+        // Load dashboard data when page loads
+        document.addEventListener('DOMContentLoaded', loadDashboardData);
+    </script>
+</body>
+</html>
